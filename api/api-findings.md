@@ -8,6 +8,8 @@ Base URL: `https://restful-booker.herokuapp.com` · Tool: Postman · Date: 5 Dec
 | 2   | `GET /ping` (health check)            | 200 OK                                       | 201 Created (as documented), 1.72 s                     | ⚠️ Odd – nothing created | –                                                   |
 | 3   | `POST /booking` with only `firstname` | **400 Bad Request** + which fields are missing | **500 Internal Server Error**, body `Internal Server Error` | ❌ Bug – input not validated | `evidence/screenshots/api-bug-missing-fields-returns-500.png` |
 | 4   | `PUT /booking/1` with no token        | 401 Unauthorized (not logged in)             | 403 Forbidden                                           | ⚠️ Minor – 403 used for both "not logged in" and "not allowed" | – |
+| 5   | `POST /booking` checkout 3 Mar, checkin 5 Mar | 400 Bad Request | **200 OK**, booking saved with -2 nights | ❌ Bug – no date check (same as SQL audit A5) | `evidence/screenshots/api-sql-checkout-before-checkin-accepted.png` |
+| 6   | `POST /booking` with `totalprice: -500` | 400 Bad Request | **200 OK**, -500 saved | ❌ Bug – price not checked (same as SQL audit A9) | `evidence/screenshots/api-sql-negative-price-accepted.png` |
 
 ## Why #1 matters
 

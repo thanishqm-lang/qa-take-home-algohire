@@ -358,3 +358,25 @@ WHERE g.id IS NULL OR CAST(m.created_at AS DATE) < g.created_at;
 -- possible cause: guest id not checked when saving a message, same created_at issue as A17
 -- would be stopped by: FOREIGN KEY (guest_id) REFERENCES guests(id) + same trigger as A17
 
+
+------------------------------------------------------------
+-- 3. From data to API
+-- can I create the same bad data through restful-booker? (Postman, 5 Dec 2026)
+------------------------------------------------------------
+
+-- 1) checkout before checkin (audit A5, booking 3)
+-- POST https://restful-booker.herokuapp.com/booking
+-- body: {"firstname":"Date","lastname":"Test","totalprice":8000,"depositpaid":false,
+--        "bookingdates":{"checkin":"2026-03-05","checkout":"2026-03-03"},"additionalneeds":"none"}
+-- response: 200 OK, bookingid 4028, dates saved as sent (-2 nights)
+-- -> yes, the API lets it in. no date check. expected 400.
+-- screenshot: evidence/screenshots/api-sql-checkout-before-checkin-accepted.png
+
+-- 2) wrong / negative total price (audit A9, booking 8)
+-- POST https://restful-booker.herokuapp.com/booking
+-- body: {"firstname":"Price","lastname":"Test","totalprice":-500,"depositpaid":true,
+--        "bookingdates":{"checkin":"2026-03-25","checkout":"2026-03-28"},"additionalneeds":"none"}
+-- response: 200 OK, bookingid 242, totalprice -500 saved
+-- -> yes. the API saves whatever total the client sends, even negative. it has no rooms or
+--    price per night, so it cant check the total. expected 400 / total worked out on server.
+-- screenshot: evidence/screenshots/api-sql-negative-price-accepted.png
