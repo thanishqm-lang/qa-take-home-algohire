@@ -64,6 +64,8 @@ ALTER TABLE bookings ADD CONSTRAINT no_double_booking
   WHERE (status <> 'cancelled');
 ```
 
+  (fix bookings 1 and 2 first – the ALTER fails while overlapping rows exist)
+
 - Contact both guests now, and refund the duplicate payment on booking 2.
 
 ## Evidence
