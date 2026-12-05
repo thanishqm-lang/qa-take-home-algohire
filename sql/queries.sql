@@ -51,3 +51,31 @@ ORDER BY g.id;
 -- screenshot: evidence/screenshots/sql-q2-guests-multiple-bookings.png
 -- note: guest 1 and guest 4 look like the same person (Rahul Verma, same phone,
 -- email only differs in capital R). So he actually has 3 bookings - added to audit
+
+
+-- Q3: rooms free for all nights from 12 Mar to 14 Mar morning
+-- checkout day is free (guest leaves in the morning), so checkout on 12th is ok
+-- cancelled bookings dont block the room
+-- overlap rule: booking starts before 14th AND ends after 12th
+SELECT r.id, r.room_number, r.room_type
+FROM rooms r
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM bookings b
+    WHERE b.room_id = r.id
+      AND LOWER(b.status) <> 'cancelled'
+      AND b.checkin  < '2026-03-14'
+      AND b.checkout > '2026-03-12'
+)
+ORDER BY r.id;
+
+-- result:
+-- id | room_number | room_type
+-- 2  | 102         | Double
+-- 3  | 103         | Twin     (its booking 9 for these dates is cancelled)
+-- 4  | 201         | Family
+-- 5  | 202         | Suite
+-- 7  | 203         | Single
+-- screenshot: evidence/screenshots/sql-q3-free-rooms-12-14-mar.png
+-- not free: both rooms "101" (id 1 has bookings 1 and 2, id 6 has booking 11)
+-- note: 202 has no price (NULL) and 203 has price 0, so they show as free but cant be sold right - added to audit
