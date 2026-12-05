@@ -79,3 +79,39 @@ ORDER BY r.id;
 -- screenshot: evidence/screenshots/sql-q3-free-rooms-12-14-mar.png
 -- not free: both rooms "101" (id 1 has bookings 1 and 2, id 6 has booking 11)
 -- note: 202 has no price (NULL) and 203 has price 0, so they show as free but cant be sold right - added to audit
+
+
+-- Q4: nights booked per room in March 2026
+-- only confirmed bookings (LOWER for the 'Confirmed' one)
+-- bookings are cut to March: start at 1 Mar at the earliest, end at 1 Apr at the latest
+-- date minus date = number of nights
+-- GREATEST(0, ...) so the broken booking (checkout before checkin) doesnt give minus nights
+-- CASE WHEN b.id IS NOT NULL: rooms with no booking must give 0.
+-- (first try gave 31 for them, because LEAST/GREATEST in postgres skip NULL)
+SELECT r.id, r.room_number, r.room_type,
+       COALESCE(SUM(
+           CASE WHEN b.id IS NOT NULL THEN
+               GREATEST(0, LEAST(b.checkout, DATE '2026-04-01')
+                         - GREATEST(b.checkin, DATE '2026-03-01'))
+           END
+       ), 0) AS nights_in_march
+FROM rooms r
+LEFT JOIN bookings b
+       ON b.room_id = r.id
+      AND LOWER(b.status) = 'confirmed'
+      AND b.checkin  < DATE '2026-04-01'
+      AND b.checkout > DATE '2026-03-01'
+GROUP BY r.id, r.room_number, r.room_type
+ORDER BY r.id;
+
+-- result:
+-- id | room_number | room_type | nights_in_march
+-- 1  | 101         | Single    | 7   (booking 1: 10-14 = 4, booking 2: 12-15 = 3 -> these 2 overlap!)
+-- 2  | 102         | Double    | 3   (booking 7: 18-21. booking 3 has checkout before checkin -> 0)
+-- 3  | 103         | Twin      | 0   (booking 4 is 0 nights, booking 9 cancelled)
+-- 4  | 201         | Family    | 3   (booking 8: 25-28)
+-- 5  | 202         | Suite     | 0
+-- 6  | 101         | Double    | 1   (booking 11: 12-13)
+-- 7  | 203         | Single    | 0
+-- screenshot: evidence/screenshots/sql-q4-nights-in-march.png
+-- first wrong try (31 nights for empty rooms): evidence/screenshots/sql-q4-first-try-wrong-31.png
