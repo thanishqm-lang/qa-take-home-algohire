@@ -16,3 +16,30 @@ A client that checks only the status code treats a failed login as a success. Mo
 ## Why #3 matters
 
 A 500 means the server crashed on bad input instead of checking it. The client gets no hint about what to fix, and it suggests the input reaches the code unvalidated – a common source of bigger bugs (bad data saved, injection).
+
+## API vs documentation – 3 differences
+
+Docs: https://restful-booker.herokuapp.com/apidoc/index.html (checked 5 Dec 2026)
+
+| #   | Endpoint                  | Docs say                                                                                     | API actually does                                                                                 | Impact                                                                                     |
+| --- | ------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| D1  | `DELETE /booking/:id`     | Section header **"Success 200"**, but the example response is `HTTP/1.1 201 Created`        | Returns **201 Created** (deleting a missing booking returns **405 Method Not Allowed**, not 404)   | Docs contradict themselves; 201 means "created", not "deleted" (expected 200 or 204). Same pattern on `GET /ping` |
+| D2  | `PATCH /booking/:id`      | Endpoint is PATCH, but the example curl uses **`-X PUT`** with a partial body               | A real **PUT** with only 2 fields does not do a partial update – PUT needs the full booking          | Anyone who copies the docs example sends the wrong method and does not get a partial update |
+| D3  | `POST /auth`, `POST /booking` | Only success responses are documented; no field is marked required; no error codes listed | Wrong password → **200 OK** + `{"reason":"Bad credentials"}`; missing fields → **500 Internal Server Error** | Clients cannot know which fields are required or how errors look; the API's real error behaviour (see bugs #1 and #3) is invisible in the docs |
+
+## Website vs API
+
+See `evidence/session-3-ui-vs-api.md`: `GET /api/room` on automationintesting.online matches the home page for type, price, features and description; `roomName` and `accessible` are returned by the API but not shown to guests.
+
+## How authentication works
+
+1. `POST /auth` with `{"username": "admin", "password": "password123"}` returns a **token**.
+2. Requests that change data (**PUT, PATCH, DELETE**) must send it as the header `Cookie: token=<token>`.
+   Alternative: `Authorization: Basic YWRtaW46cGFzc3dvcmQxMjM=` (base64 of `admin:password123`).
+3. Reading (`GET`) and creating (`POST /booking`) need **no auth**.
+4. No token or a wrong token → **403 Forbidden** (checked by "Update without token" and "Update with wrong token").
+5. Tokens stop working when the demo API resets its data, so the collection logs in first and saves the token into `{{token}}`; every later request uses the variable – never a pasted value.
+
+**Security note:** anyone can create bookings without logging in, and every user shares one admin account – any token can change or delete any booking.
+
+**Credentials in this repo:** the environment file (with username, password and token) is git-ignored; the exported collection uses `{{username}}`, `{{password}}` and `{{token}}` only.
