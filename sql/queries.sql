@@ -1,0 +1,3 @@
+-- QA Take-Home Assessment – Part 5 (SQL)
+-- Database: PostgreSQL on dbfiddle.uk, "today" = 2026-03-01
+-- Each query has a comment above it saying what it answers.
