@@ -36,4 +36,4 @@
 
 ## Evidence
 
-`screenshots/s3-devtools-room-api.webp`, `s3-api-room-details.png`, `s3-ui-vs-api-rooms.webp`
+`screenshots/s3-devtools-room-api.webp`, `s3-api-room-details.png`, `s3-ui-vs-api-rooms.webp`, `s3-console-no-errors.webp`
