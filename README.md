@@ -33,7 +33,7 @@ Candidate: Sri Thanishq Manda · QA Engineer · Submitted 6 Dec 2026
 
 ## Video
 
-_Link to be added._
+Walkthrough (3 minutes or less): https://drive.google.com/file/d/12kxBaa0OlxTwc6UgVM5dNFGigdztb-9x/view
 
 ## AI use
 
