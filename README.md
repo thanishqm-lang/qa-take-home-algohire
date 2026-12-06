@@ -37,8 +37,8 @@ Walkthrough (3 minutes or less): https://drive.google.com/file/d/12kxBaa0OlxTwc6
 
 ## AI use
 
-- I used Claude (an AI assistant) as a tutor to learn Postman and SQL, and to help draft and tidy my documents.
-- I ran the tests, found the bugs and took the screenshots myself, in the browser, Postman and dbfiddle.
-- I checked its output by re-running every query and request and comparing with what I saw.
-- I corrected it where it was wrong, for example a SQL result that gave 31 nights for empty rooms, and a price summary it said was missing.
-- Nothing in this repository is a secret: tokens are removed and the passwords are not stored.
+- I did the hands-on testing myself: the website and admin sessions, DevTools checks, Postman runs, dbfiddle queries, and every screenshot.
+- I used Claude (an AI assistant) as a tutor, and as a writing helper: it explained Postman and SQL, and helped draft the wording of my documents, test cases and queries. I read, ran and edited what it gave me.
+- I checked its output by running every query in dbfiddle and every request in Postman, and by re-testing on the site.
+- I caught and corrected its mistakes, for example a price summary it said was missing, and a SQL result that gave 31 nights for empty rooms.
+- No tokens or passwords are stored in this repository.
