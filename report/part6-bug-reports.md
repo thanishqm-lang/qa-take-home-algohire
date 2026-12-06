@@ -9,7 +9,7 @@ Tested on 5–6 Dec 2026. Website: https://automationintesting.online · API: ht
 | ID | Title | Kind | Severity | Priority |
 | -- | ----- | ---- | -------- | -------- |
 | BUG-01 | Dates already taken: page loads forever, no message (API says 409) | Bug – website and API disagree | High | High |
-| BUG-02 | Bookings in the past and with 0 nights are accepted | Bug – validation | High | High |
+| BUG-02 | Booking in the past is accepted | Bug – validation | High | High |
 | BUG-03 | Admin cannot save any branding change | Bug – admin state | Medium | Medium |
 | BUG-04 | Room made in admin shows broken image, wrong alt text and placeholder text to guests | Bug + accessibility – admin to public site | Medium | Medium |
 | BUG-05 | Admin can create two rooms with the same number | Data integrity bug | Medium | Medium |
@@ -18,6 +18,7 @@ Tested on 5–6 Dec 2026. Website: https://automationintesting.online · API: ht
 | BUG-08 | API: checkout before checkin and a negative price are accepted | API bug + data | High | High |
 | BUG-09 | Room 101 is booked twice for the same nights (sample database) | Data problem | Critical | High |
 | BUG-10 | API docs do not match the API (3 places) | Documentation mismatch | Low | Low |
+| BUG-11 | 0-night stay: page "couldn't load" instead of a message | Bug – error handling | Medium | Medium |
 
 Minor issues I also saw are listed at the end.
 
@@ -42,22 +43,21 @@ Minor issues I also saw are listed at the end.
 
 ---
 
-## BUG-02 – Bookings in the past and with 0 nights are accepted
+## BUG-02 – Booking in the past is accepted
 
-**Kind:** Bug (validation). **Environment:** website.
+**Kind:** Bug (validation). **Environment:** website, Chrome, 6 Dec 2026.
 
 **Steps**
-1. Open a room and pick dates in the past (for example 1–3 Dec 2026).
+1. Open room 1 and book dates in the past (I used 1–3 Dec 2026; today was 6 Dec).
 2. Fill in valid guest details and click **Reserve Now**.
-3. Repeat with the same check-in and check-out date (0 nights).
 
-**Actual:** both bookings are confirmed.
+**Actual:** "Booking Confirmed" for 2026-12-01 – 2026-12-03.
 
-**Expected:** refused with a message. A stay must start today or later and last at least 1 night. *Source:* basic booking rule, risk #4 in my product brief. The same bad data shows up in the sample database (bookings 3 and 4, audit checks A5 and A10).
+**Expected:** refused with a message. A stay must start today or later. *Source:* basic booking rule, risk #4 in my product brief. The same kind of row is in the sample database (booking 5, booked after its check-in date, audit check A10).
 
-**Severity: High** – wrong bills, rooms blocked for nothing. **Priority: High** – cheap to fix with one date check.
+**Severity: High** – wrong bills, rooms blocked for nothing. **Priority: High** – one date check fixes it.
 
-**Evidence:** Session 1 notes (`evidence/session-1-booking-and-dates.md`, checks 1 and 2). *Screenshot to add after a re-test.*
+**Evidence:** `evidence/screenshots/bug02-past-dates-booking-confirmed.webp` (also Session 1 notes, check 1).
 
 ---
 
@@ -192,6 +192,24 @@ Minor issues I also saw are listed at the end.
 **Severity: Low** – nothing breaks, people just lose time. **Priority: Low.**
 
 **Evidence:** `api/api-findings.md` (section "API vs documentation") and the Postman runs in `evidence/screenshots/api-runner-15-requests-26-of-27.png`.
+
+---
+
+## BUG-11 – 0-night stay: page "couldn't load" instead of a message
+
+**Kind:** Bug (error handling). **Environment:** website, Chrome.
+
+**Steps**
+1. Open room 1, select the same day as check-in and check-out in the calendar (6 Dec).
+2. Click **Reserve Now**.
+
+**Actual:** the page changes to `/reservation/1?checkin=2026-12-06&checkout=2026-12-06` and shows **"This page couldn't load"** (Reload / Back). No message about the dates, and no booking was saved (checked in the booking list for room 1). Opening a link with the same check-in and check-out also gives the same error. In Session 1 a 0-night booking was accepted, so the behaviour is not stable either way.
+
+**Expected:** a clear message such as "check-out must be after check-in", and no crash. *Source:* a stay needs at least 1 night (same rule as BUG-02), and a guest should never see a blank error page. The sample database has the same bad row (booking 4, audit check A5).
+
+**Severity: Medium** – the guest is stuck and gets no help, but nothing wrong is saved. **Priority: Medium.**
+
+**Evidence:** `evidence/screenshots/bug02-zero-night-page-couldnt-load.png`, `bug-reservation-url-same-day-page-couldnt-load.png`.
 
 ---
 
