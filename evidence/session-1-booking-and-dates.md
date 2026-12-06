@@ -40,3 +40,5 @@ Past dates bookable · 0-night booking accepted · no clear error when the dates
 ## Added later (6 Dec)
 
 - Room card button says **"Book now"**, but the booking form button says **"Reserve Now"** – same action, two different words (minor UX).
+- Price Summary says "£100 x **1 nights**" – should be "1 night" (small text bug). Screenshot: `screenshots/ui-price-summary-1-nights-plural.webp`
+- Name `<b>Test</b>` + last name `O'Neil` -> after Reserve Now the page showed "This page couldn't load" and no booking was saved. Same booking with a normal name worked. Cause (the `<b>` or the apostrophe) not found yet. Screenshot: `screenshots/bug-special-chars-name-page-couldnt-load.png`
