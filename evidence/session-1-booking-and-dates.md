@@ -36,3 +36,7 @@ Past dates bookable · 0-night booking accepted · no clear error when the dates
 - Check the double booking in admin → Report (do both bookings appear?)
 - Check via the API whether past-date / 0-night / overlapping bookings are rejected there (Part 4)
 - Check via DevTools whether the price on screen matches the API (Session 3)
+
+## Added later (6 Dec)
+
+- Room card button says **"Book now"**, but the booking form button says **"Reserve Now"** – same action, two different words (minor UX).
