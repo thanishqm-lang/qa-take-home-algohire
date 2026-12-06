@@ -50,27 +50,16 @@ This is how I would test the Shady Meadows B&B product over time. The examples c
 
 ## 3. Test data and flaky tests in a shared environment that resets
 
-**What went wrong for me this weekend:**
-- The site reset and my rooms and bookings disappeared
-- Other testers' bookings (names I did not create) were using the dates I wanted
-- The API token stopped working after a reset, and my chain failed
-- Postman kept an old token in its cookie jar, and one request had a token typed in by hand
+**What went wrong for me this weekend:** the site reset and my rooms and bookings disappeared; other testers' bookings used my dates; the API token died after a reset; Postman kept an old token in its cookie jar and one request had a token typed in by hand.
 
-**How I would handle it:**
-- Every test **creates its own data** with a unique name (for example `test-guest-<time>`) and **deletes it at the end**
-- Use dates far in the future, chosen at random per run, so other people rarely clash
-- Never depend on data that "should already be there" (like booking 1)
-- **Log in at the start of each run** and keep the token in a variable. Never type a token in
-- Check the starting state first ("is this room free?") and pick another room if not
-- Never edit or delete data I did not create (for example rooms 101 to 103)
+**How I would handle it**
+- Every test **creates its own data** with a unique name (`test-guest-<time>`) and **deletes it at the end**
+- Use far-future dates chosen at random per run, and never depend on data that "should already be there" (like booking 1)
+- **Log in at the start of each run** and keep the token in a variable, never typed in
+- Check the starting state first ("is this room free?") and never edit data I did not create (rooms 101 to 103)
 - Best fix: our own test environment and database that resets on our schedule
 
-**A flaky test** is a test that sometimes passes and sometimes fails without any code change. What I do:
-1. Run it 3 times to confirm it is flaky
-2. Find the cause (data clash, reset, timing)
-3. Fix the cause: wait for the response or the element, not a fixed sleep. Do not hide it with blind retries
-4. If it cannot be fixed now, move it to a "quarantine" group that does not block the release, with an owner and a date
-5. Track how many runs are flaky
+**Flaky test** = sometimes passes, sometimes fails, with no code change. I run it 3 times to confirm, find the cause (data clash, reset, timing), and fix the cause: wait for the response or element, not a fixed sleep, and no blind retries. If it cannot be fixed now it goes to a "quarantine" group that does not block the release, with an owner and a date. I also track the flaky rate.
 
 ## 4. The first 3 quality measures I would track
 
@@ -82,10 +71,12 @@ This is how I would test the Shady Meadows B&B product over time. The examples c
 
 I would not start with "number of tests" or "code coverage": both are easy to push up without making the product better.
 
-## 5. What I would improve first (from my findings)
+## 5. Five improvements, in priority order
 
-1. **Check input on the server**: dates, price and required fields (BUG-02, 07, 08, 11)
-2. **Add database rules**: UNIQUE room number, CHECK checkout > checkin, FOREIGN KEYs, and an exclusion rule against overlapping bookings (BUG-05, 09)
-3. **Show the API's errors on the website**, for example the 409 "dates not available" (BUG-01)
-4. **Return the right status codes**: 401 for a failed login, 400 for bad input (BUG-06, 07)
-5. **Keep docs and API in sync**, and add the docs examples to the automated tests (BUG-10)
+| # | Problem | Change | Effort | Value |
+| - | ------- | ------ | ------ | ----- |
+| 1 | The same room can be booked twice for the same nights, and a double click or a second path can slip past the check (BUG-09; the website did refuse it with a 409, so the rule exists only in one place) | Re-check availability inside the same transaction that saves the booking, and add a database rule that refuses overlapping bookings. Clean the existing overlaps first | Medium | **Very high** – two guests, one room, refunds |
+| 2 | The API and website accept bad input: past dates, checkout before checkin, negative price, missing fields (500) (BUG-02, 07, 08, 11) | Validate on the server and return `400` with a clear message. Add `UNIQUE`, `CHECK` and `FOREIGN KEY` rules for the same cases (BUG-05) | Low | **High** – stops bad data at the door |
+| 3 | The website hides errors: endless loading on a taken date, blank "page couldn't load" (BUG-01, 11) | Show the API message ("these dates are not available") and a friendly error page with a way back | Low | **High** – the guest knows what to do |
+| 4 | Wrong status codes and docs that disagree with the API (BUG-06, 10) | `401` for failed login, `400` for bad input, `404` for a missing booking. Fix the docs examples and run them as automated tests | Low | Medium – fewer wrong assumptions by clients |
+| 5 | Testing on a shared site that resets makes tests flaky | A test environment of our own that resets on our schedule, plus the smoke suite running automatically on every change | Medium | **High** – tests the team can trust |
