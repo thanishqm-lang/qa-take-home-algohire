@@ -26,7 +26,7 @@ Candidate: Sri Thanishq Manda · QA Engineer · Submitted 6 Dec 2026
 
 - Website: https://automationintesting.online
 - API: https://restful-booker.herokuapp.com (docs at `/apidoc/index.html`)
-- Browser: Chrome (version ___), Windows 11, laptop
+- Browser: Chrome 157.0.8103.51 (64-bit), Windows 11, laptop
 - Tools: Chrome DevTools, Postman, dbfiddle.uk (PostgreSQL 19)
 - Dates: 5 and 6 December 2026
 - The site and API are shared and reset regularly, so some of my test data disappeared and some results can differ if you repeat them later.
