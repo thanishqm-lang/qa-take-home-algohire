@@ -1,23 +1,35 @@
 # QA Take-Home Assessment – Algohire Technologies
 
+Candidate: Sri Thanishq Manda · QA Engineer · Submitted 6 Dec 2026
+
 ## Contents
 
-| Folder / file | What's inside |
-|---|---|
-| `report/report.pdf` | Product brief, exploratory sessions, API notes, bug reports, test strategy |
-| `test-cases/` | 35 test cases (`test-cases.xlsx`) |
-| `api/collection.json` | Postman collection (tokens removed) |
-| `sql/queries.sql` | Required queries and data audit |
-| `evidence/` | Screenshots and session notes |
-| `automation/` | Automated tests (bonus) |
+| # | Deliverable | Where |
+| - | ----------- | ----- |
+| 1 | Report: Parts 1, 2, 4, 6 and 7 in one file | [`report/report.pdf`](report/report.pdf) (sources: [Part 1](report/part1-product-brief.md), [Part 6](report/part6-bug-reports.md), [Part 7](report/part7-test-strategy.md)) |
+| 2 | Part 2 exploratory sessions | [Session 1](evidence/session-1-booking-and-dates.md) (booking form and dates), [Session 2](evidence/session-2-admin.md) (admin), [Session 3](evidence/session-3-ui-vs-api.md) (website vs API with DevTools) |
+| 3 | Part 3: 35 test cases, 8 marked to automate | [`test-cases/test-cases.xlsx`](test-cases/test-cases.xlsx) |
+| 4 | Part 4: Postman collection (17 requests, tokens removed) and findings | [`api/collection.json`](api/collection.json), [`api/api-findings.md`](api/api-findings.md) |
+| 5 | Part 5: SQL queries, data audit, API check | [`sql/queries.sql`](sql/queries.sql), data in [`sql/setup.sql`](sql/setup.sql), bug report in [`sql/bug-report.md`](sql/bug-report.md) |
+| 6 | Evidence, named to match bug and test IDs | [`evidence/`](evidence/) |
+| 7 | Automation (bonus) | [`automation/`](automation/) |
 
 ## Scope
 
-_To be filled in._
+**Tested:** the Shady Meadows B&B website (guest side and admin area), the Restful-booker API, and the sample booking database from the brief.
+
+**Not tested:** load and stress, browsers other than Chrome, real phones (only Chrome's phone view), payment (the site has none), deep security testing.
+
+**Found:** 11 detailed bug reports and about 11 smaller issues. Most important: the same room booked twice for the same nights (data), the API accepting checkout before checkin and a negative price, and the website hiding the 409 "dates taken" error.
 
 ## Environment
 
-_To be filled in: browser + version, OS, device, test dates._
+- Website: https://automationintesting.online
+- API: https://restful-booker.herokuapp.com (docs at `/apidoc/index.html`)
+- Browser: Chrome (version ___), Windows 11, laptop
+- Tools: Chrome DevTools, Postman, dbfiddle.uk (PostgreSQL 19)
+- Dates: 5 and 6 December 2026
+- The site and API are shared and reset regularly, so some of my test data disappeared and some results can differ if you repeat them later.
 
 ## Video
 
@@ -25,4 +37,8 @@ _Link to be added._
 
 ## AI use
 
-_To be filled in (max 5 lines)._
+- I used Claude (an AI assistant) as a tutor to learn Postman and SQL, and to help draft and tidy my documents.
+- I ran the tests, found the bugs and took the screenshots myself, in the browser, Postman and dbfiddle.
+- I checked its output by re-running every query and request and comparing with what I saw.
+- I corrected it where it was wrong, for example a SQL result that gave 31 nights for empty rooms, and a price summary it said was missing.
+- Nothing in this repository is a secret: tokens are removed and the passwords are not stored.
